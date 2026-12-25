@@ -1,0 +1,166 @@
+<!doctype html><html lang="en" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EDO scales</title>
+<style>
+:root{--bg:#fff;--fg:#17191c;--mu:#6b7078;--ln:#dfe2e7;--ac:#1554d1;--ac2:#c2255c;color-scheme:light}
+[data-theme=dark]{--bg:#000;--fg:#f2f2f2;--mu:#999;--ln:#2a2a2a;--ac:#ff8a1f;--ac2:#3ec6ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 "STIX Two Text",Cambria,Georgia,serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ln);align-items:center}
+input,select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:3px;padding:5px 10px}
+button{cursor:pointer}button:hover,:focus-visible{border-color:var(--ac);outline:1px solid var(--ac)}
+#q{flex:1;min-width:140px}#n{color:var(--mu)}
+main{flex:1;display:grid;grid-template-columns:minmax(230px,34%) 1fr;min-height:0}
+#list{overflow:auto;border-right:1px solid var(--ln)}
+#list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:7px 14px}
+#list small{display:block;color:var(--mu);overflow-wrap:anywhere}
+#list [aria-current=true]{box-shadow:inset 3px 0 var(--ac);color:var(--ac)}
+article{overflow:auto;padding:20px}h1{font-weight:500;font-size:1.6rem;margin-bottom:12px;overflow-wrap:anywhere}
+.top{display:flex;flex-wrap:wrap;gap:28px;align-items:start}
+svg{width:min(340px,100%);aspect-ratio:1;fill:var(--fg)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;flex:1;min-width:230px}
+dt{color:var(--mu)}dd{overflow-wrap:anywhere}a{color:var(--ac)}
+.play{color:var(--ac);border-color:var(--ac);margin:0 8px 14px 0}
+@media(max-width:640px){main{grid-template-columns:1fr;grid-template-rows:40% 1fr}#list{border-right:0;border-bottom:2px solid var(--ac)}}
+</style>
+<header><button id="o">Open JSON</button><span id="m" role="status"></span><select id="e" aria-label="EDO"></select><input id="q" type="search" placeholder="Name or intervals" aria-label="Search"><select id="c" aria-label="Number of notes"></select><select id="p" aria-label="Period"><option value="">Any period</option><option value="1">Octave</option><option value="0">Non-octave</option></select><span id="n"></span><button id="t" aria-label="Switch theme">◐</button></header>
+<main><nav id="list"></nav><article id="d"></article></main>
+<input id="f" type="file" accept=".json" hidden>
+<script>
+const $=id=>document.getElementById(id),
+esc=v=>String(v).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let ALL=[],handle,stamp,loaded=false;
+let found=[],sel,ac,playing=[];
+const opt=(v,t)=>new Option(t,v);
+function options(id,first,keys,label,initial){
+  const el=$(id),v=el.options.length?el.value:initial;
+  el.replaceChildren(opt('',first),...keys.map(k=>opt(k,k+label)));
+  el.value=keys.map(String).includes(String(v))?v:'';
+}
+
+// positions and period are always derived from intervals, so editing intervals is enough
+function load(text){
+  const next=Object.entries(JSON.parse(text)).flatMap(([edo,a])=>a.map((s,i)=>{
+    const iv=s.intervals;
+    if(!(+edo>0&&Array.isArray(iv)&&iv.length&&iv.every(n=>n>0)))throw Error(`${edo} EDO, entry ${i+1}: check intervals`);
+    let sum=0;const positions=iv.map(n=>(sum+=n)-n);
+    return{...s,edo:+edo,name:s.name??iv.join(' '),aliases:s.aliases??[],info:s.info??{},positions,
+      period:{steps:sum,cents:+(1200*sum/edo).toFixed(3),is_octave:sum==edo}};
+  }));
+  const old=sel&&JSON.stringify([sel.edo,sel.name]);
+  ALL=next;sel=ALL.find(s=>JSON.stringify([s.edo,s.name])===old);
+  options('e','All EDOs',[...new Set(ALL.map(s=>s.edo))].sort((a,b)=>a-b),' EDO','');
+  options('c','Any size',[...new Set(ALL.map(s=>s.intervals.length))].sort((a,b)=>a-b),' notes','');
+  const top=$('list').scrollTop;filter();if(loaded)$('list').scrollTop=top;loaded=true;
+}
+
+async function read(file){
+  try{load(await file.text());$('m').textContent=`${file.name} loaded ${new Date().toLocaleTimeString()}`}
+  catch(e){$('m').textContent=`Not loaded: ${e.message}`}
+}
+
+// Chrome/Edge: keep a handle to the file and reload it whenever it is saved
+async function check(){
+  if(!handle)return;
+  try{
+    const file=await handle.getFile();
+    if(file.lastModified!==stamp){stamp=file.lastModified;await read(file)}
+  }catch{$('m').textContent='File not accessible. Open it again.';handle=null}
+}
+setInterval(check,1000);
+
+function db(mode,run){
+  return new Promise((ok,no)=>{
+    const r=indexedDB.open('edo-scales');
+    r.onupgradeneeded=()=>r.result.createObjectStore('h');
+    r.onerror=no;
+    r.onsuccess=()=>{const q=run(r.result.transaction('h',mode).objectStore('h'));q.onsuccess=()=>ok(q.result);q.onerror=no};
+  });
+}
+
+let saved;
+$('o').onclick=async()=>{
+  if(!window.showOpenFilePicker)return $('f').click();
+  try{
+    if(saved&&await saved.requestPermission()==='granted')handle=saved;
+    else[handle]=await showOpenFilePicker({types:[{accept:{'application/json':['.json']}}]});
+    saved=null;$('o').textContent='Open JSON';stamp=0;
+    db('readwrite',t=>t.put(handle,'f')).catch(()=>{});
+    check();
+  }catch(e){
+    if(saved){saved=null;$('o').textContent='Open JSON'}
+    if(e.name!=='AbortError')$('m').textContent=`Not opened: ${e.message}`;
+  }
+};
+$('f').onchange=()=>{const file=$('f').files[0];if(file)read(file);$('f').value=''};
+
+// served over http: read the JSON next to this page; opened from disk: offer the last file
+async function start(){
+  $('m').textContent='Open xen_scales.json';
+  if(location.protocol.startsWith('http')){
+    let last;
+    const poll=async()=>{
+      try{
+        const r=await fetch('xen_scales.json',{cache:'no-store'});
+        if(!r.ok)return;
+        const text=await r.text();
+        if(text!==last&&!handle){last=text;await read({name:'xen_scales.json',text:async()=>text})}
+      }catch{}
+    };
+    await poll();setInterval(poll,2000);
+  }else if(window.showOpenFilePicker){
+    saved=await db('readonly',t=>t.get('f')).catch(()=>null);
+    if(saved){$('o').textContent=`Reopen ${saved.name}`;$('m').textContent=''}
+  }
+}
+
+function filter(){
+  const e=$('e').value,c=$('c').value,p=$('p').value,q=$('q').value.trim().toLowerCase();
+  const digits=/^[\d ,]+$/.test(q)?` ${q.split(/[ ,]+/).join(' ')} `:null;
+  found=ALL.filter(s=>(!e||s.edo==e)&&(!c||s.intervals.length==c)&&(!p||+s.period.is_octave==p)&&
+    (!q||(digits?` ${s.intervals.join(' ')} `.includes(digits):[s.name,...s.aliases].join(' ').toLowerCase().includes(q))));
+  $('n').textContent=found.length;
+  $('list').innerHTML=found.map((s,i)=>`<button data-i="${i}">${esc(s.name)}<small>${s.edo} EDO: ${s.intervals.join(' ')}</small></button>`).join('');
+  $('list').scrollTop=0;
+  show(found.includes(sel)?sel:found[0]);
+}
+
+function circle(s){
+  const xy=(k,r)=>{const a=2*Math.PI*k/s.edo;return[170+r*Math.sin(a),170-r*Math.cos(a)]};
+  let g='<circle cx="170" cy="170" r="125" fill="none" stroke="var(--ln)"/>';
+  for(let k=0;k<s.edo;k++){const[x,y]=xy(k,125);g+=`<circle cx="${x}" cy="${y}" r="2" fill="var(--mu)"/>`}
+  // second colour: everything past the first octave
+  const col=k=>k>s.edo?'var(--ac2)':'var(--ac)';
+  const ks=[...s.positions,s.period.steps];
+  ks.slice(1).forEach((k,i)=>{const[x1,y1]=xy(ks[i],125),[x2,y2]=xy(k,125);
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(k)}" stroke-width="1.5"/>`;});
+  s.positions.forEach((k,i)=>{const[x,y]=xy(k,125);
+    g+=`<circle id="dot${i}" cx="${x}" cy="${y}" r="5" fill="${col(k)}"/>`;});
+  return `<svg viewBox="35 35 270 270" role="img" aria-label="Pitch circle">${g}</svg>`;
+}
+
+function show(s){
+  stop();sel=s;
+  [...$('list').children].forEach((b,i)=>b.setAttribute('aria-current',found[i]===s));
+  if(!s){$('d').textContent='No matches. Clear the search or change a filter.';return}
+  const {section,source_page,url,...more}=s.info,P=s.period;
+  const rows=[['EDO',s.edo],['Intervals',s.intervals.join(' ')],['Positions',s.positions.join(' ')], ['Period',`${P.steps}\\${s.edo}, ${P.cents} ¢`],['Also called',s.aliases.join(', ')],['Section',section],...Object.entries(more)];
+  $('d').innerHTML=`<h1>${esc(s.name)}</h1><button class="play" id="up">▶ Scale</button><button class="play" id="ch">▶ Chord</button><div class="top">${circle(s)}<dl>${rows.filter(r=>r[1]!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Source</dt><dd><a href="${esc(encodeURI(url))}" target="_blank" rel="noopener">${esc(source_page)}</a></dd></dl></div>`;
+  $('up').onclick=()=>play(false);$('ch').onclick=()=>play(true);
+}
+
+function stop(){playing.forEach(o=>o.stop());playing=[]}
+function play(chord){
+  stop();ac??=new AudioContext();ac.resume();
+  const ks=[...sel.positions,sel.period.steps],len=chord?2:.45;
+  ks.forEach((k,i)=>{
+    const t=ac.currentTime+(chord?0:i*.35),o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=261.626*2**(k/sel.edo);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(chord?.6/ks.length:.2,t+.02);g.gain.linearRampToValueAtTime(0,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);playing.push(o);
+  });
+}
+
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(found[b.dataset.i])};
+['e','c','p','q'].forEach(id=>$(id).oninput=filter);
+$('t').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark'};
+start();
+</script></html>
