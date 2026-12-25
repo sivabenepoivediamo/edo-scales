@@ -21,7 +21,7 @@ dt{color:var(--mu)}dd{overflow-wrap:anywhere}a{color:var(--ac)}
 .play{color:var(--ac);border-color:var(--ac);margin:0 8px 14px 0}
 @media(max-width:640px){main{grid-template-columns:1fr;grid-template-rows:40% 1fr}#list{border-right:0;border-bottom:2px solid var(--ac)}}
 </style>
-<header><button id="o">Open JSON</button><span id="m" role="status"></span><select id="e" aria-label="EDO"></select><input id="q" type="search" placeholder="Name or intervals" aria-label="Search"><select id="c" aria-label="Number of notes"></select><select id="p" aria-label="Period"><option value="">Any period</option><option value="1">Octave</option><option value="0">Non-octave</option></select><span id="n"></span><button id="t" aria-label="Switch theme">◐</button></header>
+<header><button id="o">Import JSON</button><span id="m" role="status"></span><select id="e" aria-label="EDO"></select><input id="q" type="search" placeholder="Name or intervals" aria-label="Search"><select id="c" aria-label="Number of notes"></select><select id="p" aria-label="Period"><option value="">Any period</option><option value="1">Octave</option><option value="0">Non-octave</option></select><span id="n"></span><button id="t" aria-label="Switch theme">◐</button></header>
 <main><nav id="list"></nav><article id="d"></article></main>
 <input id="f" type="file" accept=".json" hidden>
 <script>
@@ -82,11 +82,11 @@ $('o').onclick=async()=>{
   try{
     if(saved&&await saved.requestPermission()==='granted')handle=saved;
     else[handle]=await showOpenFilePicker({types:[{accept:{'application/json':['.json']}}]});
-    saved=null;$('o').textContent='Open JSON';stamp=0;
+    saved=null;$('o').textContent='Import JSON';stamp=0;
     db('readwrite',t=>t.put(handle,'f')).catch(()=>{});
     check();
   }catch(e){
-    if(saved){saved=null;$('o').textContent='Open JSON'}
+    if(saved){saved=null;$('o').textContent='Import JSON'}
     if(e.name!=='AbortError')$('m').textContent=`Not opened: ${e.message}`;
   }
 };
@@ -94,16 +94,16 @@ $('f').onchange=()=>{const file=$('f').files[0];if(file)read(file);$('f').value=
 
 // served over http: read the JSON next to this page; opened from disk: offer the last file
 async function start(){
-  $('m').textContent='Open xen_scales.json';
+  $('m').textContent='Loading edo_scales.json…';
   if(location.protocol.startsWith('http')){
     let last;
     const poll=async()=>{
       try{
-        const r=await fetch('xen_scales.json',{cache:'no-store'});
+        const r=await fetch('./edo_scales.json',{cache:'no-store'});
         if(!r.ok)return;
         const text=await r.text();
-        if(text!==last&&!handle){last=text;await read({name:'xen_scales.json',text:async()=>text})}
-      }catch{}
+        if(text!==last&&!handle){last=text;await read({name:'edo_scales.json',text:async()=>text})}
+      }catch(e){$('m').textContent='Could not load edo_scales.json. Use Import JSON to choose a file.'}
     };
     await poll();setInterval(poll,2000);
   }else if(window.showOpenFilePicker){
