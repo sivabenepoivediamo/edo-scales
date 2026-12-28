@@ -54734,7 +54734,7 @@
    "aliases": []
   },
   {
-   "name": "Double Aeolian 5 3 5 5 3 5 5",
+   "name": "Double Aeolian",
    "name_from_page": true,
    "intervals": [
     5,
@@ -54750,7 +54750,7 @@
     5,
     3,
     5,
-    5
+    6
    ],
    "positions": [
     0,
