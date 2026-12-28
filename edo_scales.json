@@ -2742,7 +2742,7 @@
    "aliases": []
   },
   {
-   "name": "An expressive oneirotonic subset",
+   "name": "Oneirotonic subset",
    "name_from_page": true,
    "intervals": [
     3,
@@ -17049,7 +17049,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (1 4 3 4 3 4)",
+   "name": "Strictly proper 19edo scale (1 4 3 4 3 4)",
    "name_from_page": false,
    "intervals": [
     1,
@@ -17082,7 +17082,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (1 4 4 2 4 4)",
+   "name": "Strictly proper 19edo scale (1 4 4 2 4 4)",
    "name_from_page": false,
    "intervals": [
     1,
@@ -17115,7 +17115,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (1 5 2 4 2 5)",
+   "name": "Strictly proper 19edo scale (1 5 2 4 2 5)",
    "name_from_page": false,
    "intervals": [
     1,
@@ -17148,7 +17148,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 3 3 4 3 4)",
+   "name": "Strictly proper 19edo scale (2 3 3 4 3 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17181,7 +17181,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 3 4 2 4 4)",
+   "name": "Strictly proper 19edo scale (2 3 4 2 4 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17214,7 +17214,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 3 4 3 3 4)",
+   "name": "Strictly proper 19edo scale (2 3 4 3 3 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17247,7 +17247,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 3 4 3 4 3)",
+   "name": "Strictly proper 19edo scale (2 3 4 3 4 3)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17280,7 +17280,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 2 4 2 5)",
+   "name": "Strictly proper 19edo scale (2 4 2 4 2 5)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17313,7 +17313,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 2 4 3 4)",
+   "name": "Strictly proper 19edo scale (2 4 2 4 3 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17346,7 +17346,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 3 2 4 4)",
+   "name": "Strictly proper 19edo scale (2 4 3 2 4 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17379,7 +17379,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 3 3 3 4)",
+   "name": "Strictly proper 19edo scale (2 4 3 3 3 4)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17412,7 +17412,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 3 3 4 3)",
+   "name": "Strictly proper 19edo scale (2 4 3 3 4 3)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17445,7 +17445,7 @@
    "aliases": []
   },
   {
-   "name": "6 notes (2 4 3 4 3 3)",
+   "name": "Strictly proper 19edo scale (2 4 3 4 3 3)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17478,7 +17478,7 @@
    "aliases": []
   },
   {
-   "name": "7 notes (1 4 2 3 3 2 4)",
+   "name": "Strictly proper 19edo scale (1 4 2 3 3 2 4)",
    "name_from_page": false,
    "intervals": [
     1,
@@ -17653,7 +17653,7 @@
    "aliases": []
   },
   {
-   "name": "8 notes (1 3 2 3 2 3 2 3)",
+   "name": "Strictly proper 19edo scale (1 3 2 3 2 3 2 3)",
    "name_from_page": false,
    "intervals": [
     1,
@@ -17690,7 +17690,7 @@
    "aliases": []
   },
   {
-   "name": "8 notes (2 2 2 3 2 3 2 3)",
+   "name": "Strictly proper 19edo scale (2 2 2 3 2 3 2 3)",
    "name_from_page": false,
    "intervals": [
     2,
@@ -17727,7 +17727,7 @@
    "aliases": []
   },
   {
-   "name": "9 notes (1 3 2 2 2 2 2 2 3)",
+   "name": "Strictly proper 19edo scale (1 3 2 2 2 2 2 2 3)",
    "name_from_page": false,
    "intervals": [
     1,
