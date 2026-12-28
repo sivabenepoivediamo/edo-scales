@@ -46222,9 +46222,7 @@
     "url": "https://en.xen.wiki/w/31edo_modes",
     "text": "5 3 5 5 3 5 5 | Thirty-one tone Natural Minor, Intense Diatonic Hypodorian, Aeolian"
    },
-   "aliases": [
-    "Double Aeolian"
-   ]
+   "aliases": []
   },
   {
    "name": "Thirty-one tone Major Pentatonic",
@@ -54732,6 +54730,54 @@
     "source_page": "Strictly proper 7-tone 31edo scales",
     "url": "https://en.xen.wiki/w/Strictly_proper_7-tone_31edo_scales",
     "text": "4 5 3 6 5 3 5 | Inverse heminewt"
+   },
+   "aliases": []
+  },
+  {
+   "name": "Double Aeolian 5 3 5 5 3 5 5",
+   "name_from_page": true,
+   "intervals": [
+    5,
+    3,
+    5,
+    5,
+    3,
+    5,
+    4,
+    5,
+    3,
+    3,
+    5,
+    3,
+    5,
+    5
+   ],
+   "positions": [
+    0,
+    5,
+    8,
+    13,
+    18,
+    21,
+    26,
+    30,
+    35,
+    38,
+    43,
+    48,
+    51,
+    56
+   ],
+   "period": {
+    "steps": 60,
+    "edo": 31,
+    "cents": 2322.58,
+    "is_octave": false
+   },
+   "info": {
+    "section": "Examples",
+    "source_page": "Erose–McClain double mode",
+    "url": "https://en.xen.wiki/w/Erose–McClain_double_mode"
    },
    "aliases": []
   },
